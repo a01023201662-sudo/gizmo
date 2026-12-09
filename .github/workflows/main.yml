@@ -1,0 +1,38 @@
+
+name: Build Resource Gizmo Panel
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Source/**'
+      - 'References/**'
+      - 'ResourceGizmoPanel/**'
+      - '.github/workflows/main.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build net472 mod
+        run: dotnet build Source/ResourceGizmoPanel.csproj -c Release
+
+      - name: Verify and package
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'ResourceGizmoPanel/Assemblies/YJ.ResourceGizmoPanel.dll')) { throw 'Mod DLL missing' }
+          Get-ChildItem 'ResourceGizmoPanel/Assemblies' -File | Where-Object Name -ne 'YJ.ResourceGizmoPanel.dll' | Remove-Item
+          Compress-Archive -Path ResourceGizmoPanel -DestinationPath ResourceGizmoPanel_v0_1_0_Mod.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ResourceGizmoPanel_v0_1_0_Mod
+          path: ResourceGizmoPanel_v0_1_0_Mod.zip
+          if-no-files-found: error
