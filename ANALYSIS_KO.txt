@@ -22,3 +22,6 @@ v0.1.1 추가 분석: 바닐라 1.6/1.7에서 MapInterfaceOnGUI_BeforeMainTabs -
 
 
 v0.1.2: AManaOdyssey IL CompManaCore.get_ShowsSpells: spells.Count>0, IsColonistPlayerControlled, IsMage, Castable.Count>0. CompGetGizmosExtra creates Gizmo_ManaBar and sets comp=CompManaCast. Patch_PsyfocusBarWithoutPsycast.Postfix may suppress otherwise visible gizmo when psylinkGivesPsycast is false, entropy <=0 and no ability with IsPsycast. Both vanilla versions expose public tracker.Psylink, IsPsychicallySensitive, NeedToShowGizmo, GetGizmo; GetGizmo caches and constructs independent of visibility. Actual user conditions remain unknown.
+
+
+v0.1.3: 사용자 로그에서 need=False, link=True, sensitive=True, psycast=False, entropy=False 확인. 기존 eligibility 통과 조건임에도 notes에 사이킥 미수집. GetGizmo 반환 유형 혹은 Visible에 의한 누락 가능성, 정확한 런타임 원인 미확정. 1.6/1.7 CLR 메타데이터에서 RimWorld.PsychicEntropyGizmo 공개 타입 및 공개 .ctor(Pawn_PsychicEntropyTracker) 확인. 생성자는 실제 tracker 연결, TargetPsyfocus 읽기, UI 텍스처 로드 수행. GetGizmo는 일반적으로 동일 생성자를 호출해 캐시. GizmoOnGUI의 SetPsyfocusTarget 호출 확인. v0.1.3은 독립 캐시와 단일 인스턴스 전용 표시 우회로 반환 및 Visible 필터를 회피. 전역 visibility 패치/자원 계산/트래커 캐시 변경 없음.

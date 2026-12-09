@@ -1,21 +1,17 @@
-Resource Gizmo Panel v0.1.2 — 마나/사이킥 표시 복구 시험판
-대상: RimWorld 1.6 / 1.7, Harmony. 원본 모드 선택적 연동.
+Resource Gizmo Panel v0.1.3 — 사이킥 게이지 직접 복구 시험판
+대상: RimWorld 1.6 / 1.7, Harmony. 원본 모드 선택 연동.
 
-사용자 v0.1.1 로그: 내공/수위/영혼/혈액정수 1/1, 마나/사이킥 0/0, mana textures=True.
-독립 패널 작동 확인. 0/0은 원본 출력 및 직접 공급자 반환 단계에서 누락된 상태.
-마나: 원본 CompManaCore의 ShowsSpells 조건이 주문/시전 가능 주문을 검사하는 사실 확인.
-기존 CompManaCore.mage가 true이고 실제 CompManaCast가 있을 때 원본 Gizmo_ManaBar를 만들어 comp를 연결. 실제 마나 계산 및 저장 변경 없음. CompManaCast별 캐시로 기즈모 상태 유지.
-사이킥: ManaOdyssey의 Patch_PsyfocusBarWithoutPsycast가 NeedToShowGizmo 결과를 false로 만들 수 있음. 원본 조건이 false라도 실제 psylink/사이킥 능력/신경열이 존재하고 감응력이 있으면 원본 tracker.GetGizmo() 호출. 사이킥 부여 없음. 원본 전역 패치 수정 없음.
-두 항목 모두 기존 원본 기즈모 우선. 원본 4개와 패널 배치는 v0.1.1 유지.
+v0.1.2 실기: 내공/수위/마나/영혼/혈액정수 정상. 패널 이동/접기, 혈액정수 목표량 정상. 사이킥만 0/0.
+사용자 로그: psy(need=False,link=True,sensitive=True,psycast=False,entropy=False).
+바닐라 1.6/1.7의 PsychicEntropyGizmo(Pawn_PsychicEntropyTracker) 공개 생성자 확인.
+기존 GetGizmo() 반환은 다른 모드 패치에 영향받을 수 있고 v0.1.2에서는 AddMissing 및 패널 목록이 Visible 검사를 재수행함. 실제 탈락 단계는 미확정.
+실제 트래커에 연결된 원본 PsychicEntropyGizmo를 직접 생성, 트래커별 패널 전용 캐시에 보관. 정상 원본 게이지는 우선 사용. 기존 표시 자격 조건 유지. 패널 전용 인스턴스만 Visible 검사 우회. 원본 트래커의 gizmo 캐시 및 전역 Harmony 패치를 변경하지 않음. 초집중 목표치 변경은 원본 GizmoOnGUI의 SetPsyfocusTarget 사용.
+기존 5종 수집/렌더링 및 레이아웃 유지. 기존 설정 저장 키 유지.
 
-설치: Source/ 및 ResourceGizmoPanel/About/About.xml을 교체. 기존 References/ 유지 가능.
-.github/workflows/main.yml을 동봉 build.yml 내용으로 교체 또는 build.yml만 사용.
-Actions 실행, ResourceGizmoPanel_v0_1_2_Mod 아티팩트 다운로드 후 내부 ZIP을 풀어 기존 모드 폴더 교체. 게임 완전 재시작.
+설치: Source/, ResourceGizmoPanel/ 교체. References/ 유지 가능. 기존 .github/workflows/main.yml을 이번 main.yml로 교체. 이전 build.yml이 존재하면 삭제해 중복 빌드를 방지. Actions 빌드 후 ResourceGizmoPanel_v0_1_3_Mod 내부 ZIP 풀어서 기존 모드 폴더 교체, 게임 완전 재시작.
 
-진단: v0.1.2 제목 및 케레스 선택 후 진단 클릭. ResourceGizmoPanel 검색.
-visible/received: 내공=1/1, 경지 수위=1/1, 마나=1/1, 영혼=1/1, 혈액정수=1/1, 사이킥=1/1 (조건 충족 시 기대치)
-fallback=마나<direct CompManaCast,사이킥<direct PsychicEntropy (visibility override) 등.
-mana(core=...,cast=...,rolled=...,mage=...); psy(need=...,link=...,sensitive=...,psycast=...,entropy=...)
-0/0 지속 시 위 전체 진단 한 줄을 제공. 오류가 있다면 stacktrace 첫 줄/예외 유형과 메시지도 제공.
-Log.Message 스택 프레임 자체는 오류의 증거가 아님.
-정적 검사만 수행; 컴파일/실기 미검증.
+확인: 제목 v0.1.3, 사이킥 표시, 초집중 목표량 드래그, 재선택 후 목표량 유지, 사이킥 없는 림에서 미표시, 기존 5개 자원과 기술 정상.
+진단 버튼: psyCached=...; psyNative(type=RimWorld.PsychicEntropyGizmo,rawVisible=...,panelVisible=True); forcedPsychic=True.
+visible/received는 패널의 유효 표시 조건/수집 수를 기록. rawVisible은 원본 Visible 결과.
+사이킥=1/1인데 그려지지 않는 경우 Native draw failed 또는 기타 오류의 첫 줄을 제공. 원본 GizmoOnGUI 자체가 타 모드에 의해 변경되었는지는 실기 검증 필요.
+컴파일 및 게임 실행 미수행. 정적 검사만 수행.

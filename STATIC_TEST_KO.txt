@@ -1,25 +1,15 @@
-[PASS] 16_Assembly-CSharp.dll psychic API public
-[PASS] 16_Assembly-CSharp.dll Pawn abilities field
-[PASS] 16_Assembly-CSharp.dll ability tracker list
-[PASS] 16_Assembly-CSharp.dll ability definition flag
-[PASS] Assembly-CSharp.dll psychic API public
-[PASS] Assembly-CSharp.dll Pawn abilities field
-[PASS] Assembly-CSharp.dll ability tracker list
-[PASS] Assembly-CSharp.dll ability definition flag
-[PASS] mana original fields
-[PASS] mana actual cast and original constructor/field
-[PASS] no new resource writes
-[PASS] original draw layout preserved
-[PASS] cached real mana gizmo
-[PASS] original priority
-[PASS] 8 mana / 32 psychic eligibility cases (logic only)
-[PASS] C# delimiter check
-[PASS] XML and csproj parse
-[PASS] workflow target v0.1.2
-[PASS] unchanged reference UnityEngine.TextRenderingModule.dll
-[PASS] unchanged reference UnityEngine.IMGUIModule.dll
-[PASS] unchanged reference UnityEngine.CoreModule.dll
-[PASS] unchanged reference 0Harmony.dll
-[PASS] unchanged reference Assembly-CSharp.dll
-
-컴파일과 인게임 실행 미수행. 실제 누락 원인 및 Waylith 동작은 추가 로그 필요.
+[PASS] mana recovery unchanged
+[PASS] original non-psychic fallback unchanged
+[PASS] draw panel unchanged except version
+[PASS] direct native constructor
+[PASS] direct instance cached by tracker
+[PASS] no tracker.GetGizmo call
+[PASS] forced instance reset each capture
+[PASS] panel selection uses effective visibility
+[PASS] effective visibility diagnostic
+[PASS] existing settings key preserved
+[PASS] mod package id preserved
+[PASS] project version
+[PASS] no reference changes
+[PASS] workflow packaging version
+실제 C# 컴파일 / 인게임 미검증.

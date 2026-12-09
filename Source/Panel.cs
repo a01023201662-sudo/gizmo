@@ -36,7 +36,7 @@ namespace YJ.ResourceGizmoPanel
         {
             Instance = this;
             Settings = GetSettings<PanelSettings>();
-            Log.Message("[ResourceGizmoPanel] v0.1.2 DLL loaded; enabled=" + Settings.enabled);
+            Log.Message("[ResourceGizmoPanel] v0.1.3 DLL loaded; enabled=" + Settings.enabled);
         }
         public override string SettingsCategory() { return "자원 기즈모 패널"; }
         public override void DoSettingsWindowContents(Rect rect)
@@ -47,7 +47,7 @@ namespace YJ.ResourceGizmoPanel
             Widgets.CheckboxLabeled(new Rect(rect.x, y, rect.width, 28), "기본 접힘 상태", ref s.collapsed); y += 34;
             Widgets.CheckboxLabeled(new Rect(rect.x, y, rect.width, 28), "선택 림별 기즈모 진단 로그", ref s.diagnostics); y += 34;
             Widgets.CheckboxLabeled(new Rect(rect.x, y, rect.width, 28), "독립 패널 표시 성공 시 원본 숨김", ref s.hideOriginal); y += 40;
-            Widgets.Label(new Rect(rect.x, y, rect.width, 26), "v0.1.2 / " + PanelPatch.Status); y += 30;
+            Widgets.Label(new Rect(rect.x, y, rect.width, 26), "v0.1.3 / " + PanelPatch.Status); y += 30;
             Widgets.Label(new Rect(rect.x, y, rect.width, 26), "최대 열 수: " + s.columns); y += 26;
             s.columns = Mathf.RoundToInt(Widgets.HorizontalSlider(new Rect(rect.x, y, rect.width, 22), s.columns, 1, 4, false, null, "1", "4", 1)); y += 34;
             Widgets.Label(new Rect(rect.x, y, rect.width, 26), "간격: " + s.gap.ToString("0")); y += 26;
@@ -65,7 +65,7 @@ namespace YJ.ResourceGizmoPanel
         private static bool announced;
         public ResourcePanelMapComponent(Map map) : base(map)
         {
-            if (!announced) { announced = true; Log.Message("[ResourceGizmoPanel] v0.1.2 MapComponent created."); }
+            if (!announced) { announced = true; Log.Message("[ResourceGizmoPanel] v0.1.3 MapComponent created."); }
         }
         public override void MapComponentOnGUI()
         {
@@ -89,7 +89,7 @@ namespace YJ.ResourceGizmoPanel
                 h.Patch(outer, prefix: new HarmonyMethod(typeof(PanelPatch), nameof(PanelPatch.EnterScope)),
                     finalizer: new HarmonyMethod(typeof(PanelPatch), nameof(PanelPatch.LeaveScope)));
                 h.Patch(method, prefix: new HarmonyMethod(typeof(PanelPatch), nameof(PanelPatch.FilterGrid)) { priority = Priority.Last });
-                Log.Message("[ResourceGizmoPanel] v0.1.2 optional duplicate filter installed.");
+                Log.Message("[ResourceGizmoPanel] v0.1.3 optional duplicate filter installed.");
             }
             catch (Exception ex) { Log.Warning("[ResourceGizmoPanel] Duplicate filter unavailable; independent panel still active. " + ex); }
         }
@@ -118,6 +118,20 @@ namespace YJ.ResourceGizmoPanel
         // Retain the real mana gizmo per actual CompManaCast (mouse drag and ghost animation state).
         private sealed class ManaCache { public Gizmo gizmo; }
         private static readonly ConditionalWeakTable<ThingComp, ManaCache> ManaBars = new ConditionalWeakTable<ThingComp, ManaCache>();
+        // Independent native psychic widget, not the tracker.GetGizmo() cache (which
+        // another mod may replace). Retain the instance for target-slider drag state.
+        private sealed class PsychicCache { public Gizmo gizmo; }
+        private static readonly ConditionalWeakTable<Pawn_PsychicEntropyTracker, PsychicCache> PsychicBars = new ConditionalWeakTable<Pawn_PsychicEntropyTracker, PsychicCache>();
+        private static Gizmo forcedPsychic;
+        private static bool PanelVisible(Gizmo g)
+        {
+            return g != null && (ReferenceEquals(g, forcedPsychic) || g.Visible);
+        }
+        private static string RawVisible(Gizmo g)
+        {
+            try { return g == null ? "null" : g.Visible.ToString(); }
+            catch (Exception ex) { return "error:" + ex.GetType().Name; }
+        }
         internal static string Status { get { return "GUI=" + announcedGui + " / Grid=" + announcedGrid; } }
         private static Vector2 dragOffset;
         private static int page, lastPawn = -1;
@@ -145,12 +159,12 @@ namespace YJ.ResourceGizmoPanel
                 for (int i = 0; i < TargetNames.Length; i++)
                 {
                     int count = list.Count(g => Kind(g) == i);
-                    int visible = list.Count(g => Kind(g) == i && g.Visible);
+                    int visible = list.Count(g => Kind(g) == i && PanelVisible(g));
                     parts.Add(Labels[i] + "=" + visible + "/" + count);
                 }
                 Log.Message("[ResourceGizmoPanel] " + pawn.LabelShort + " (" + pawn.thingIDNumber + ") visible/received: " + string.Join(", ", parts.ToArray()) +
                     "; " + captureNote + "; " + providerNote + "; original gizmos=" + list.Count + "; mana textures=" + TextureStatus() +
-                    "; non-command types=" + string.Join(", ", list.Where(g => g != null && !(g is Command)).Select(g => g.GetType().FullName).Distinct().ToArray()));
+                    "; forcedPsychic=" + (forcedPsychic != null) + "; non-command types=" + string.Join(", ", list.Where(g => g != null && !(g is Command)).Select(g => g.GetType().FullName).Distinct().ToArray()));
             }
             catch (Exception ex) { Log.Warning("[ResourceGizmoPanel] Diagnostic failed: " + ex.Message); }
         }
@@ -185,6 +199,7 @@ namespace YJ.ResourceGizmoPanel
             if (capturePawn == pawn && captureFrame == Time.frameCount) return;
             capturePawn = pawn; captureFrame = Time.frameCount;
             captureList = new List<Gizmo>();
+            forcedPsychic = null;
             var notes = new List<string>();
             providerNote = "";
             try { foreach (Gizmo g in pawn.GetGizmos()) if (g != null) captureList.Add(g); }
@@ -299,13 +314,25 @@ namespace YJ.ResourceGizmoPanel
                 // Only bypass the visibility check for an actual psychic pawn. No psylink,
                 // ability, entropy or focus is granted by this add-on.
                 if (!need && !(sensitive && (link || hasPsycast || entropy))) return;
-                Gizmo gizmo = tracker.GetGizmo(); // vanilla creates/caches regardless of NeedToShowGizmo
-                if (gizmo == null) { notes.Add("psy:GetGizmo-null"); return; }
-                AddMissing(list, new[] { gizmo }, need ? "PsychicEntropy" : "direct PsychicEntropy (visibility override)", notes);
+                // Do not rely on GetGizmo(), which can be replaced by a third-party patch,
+                // nor on its cached type. Both supported vanilla DLLs expose this ctor.
+                object oldCache = ReadField(tracker, "gizmo");
+                providerNote += "psyCached=" + (oldCache == null ? "null" : oldCache.GetType().FullName) + "; ";
+                PsychicCache cache = PsychicBars.GetValue(tracker, _ => new PsychicCache());
+                if (cache.gizmo == null) cache.gizmo = new PsychicEntropyGizmo(tracker);
+                Gizmo gizmo = cache.gizmo;
+                if (Kind(gizmo) != 5) { notes.Add("psy:unexpected-type=" + gizmo.GetType().FullName); return; }
+                providerNote += "psyNative(type=" + gizmo.GetType().FullName + ",rawVisible=" + RawVisible(gizmo) + ",panelVisible=True); ";
+                // Bypass visibility only for this panel-owned, real-tracker gizmo.
+                // Do not change global visibility patches, tracker cache, psylink,
+                // psyfocus, entropy, or the original gizmo's state.
+                forcedPsychic = gizmo;
+                list.Add(gizmo);
+                notes.Add("사이킥<direct native constructor (panel-only visibility override)");
             }
             catch (Exception ex) { notes.Add("psy-direct:" + ex.GetType().Name + ":" + ex.Message); }
         }
-        private static bool Has(int kind) { return captureList.Any(g => Kind(g) == kind && g.Visible); }
+        private static bool Has(int kind) { return captureList.Any(g => Kind(g) == kind && PanelVisible(g)); }
 
         public static void OnMapGUI()
         {
@@ -317,7 +344,7 @@ namespace YJ.ResourceGizmoPanel
                 if (Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null || Find.Selector == null ||
                     !RimWorld.Planet.WorldRendererUtility.DrawingMap || Find.ScreenshotModeHandler.Active) return;
                 if (Find.MainTabsRoot.OpenTab != null && Find.MainTabsRoot.OpenTab != MainButtonDefOf.Inspect) return;
-                if (!announcedGui) { announcedGui = true; Log.Message("[ResourceGizmoPanel] v0.1.2 independent GUI reached."); }
+                if (!announcedGui) { announcedGui = true; Log.Message("[ResourceGizmoPanel] v0.1.3 independent GUI reached."); }
                 Pawn pawn = Find.Selector.SingleSelectedThing as Pawn;
                 if (pawn == null) { dragging = false; lastPawn = -1; lastSignature = null; return; }
                 if (pawn.thingIDNumber != lastPawn) { page = 0; dragging = false; lastSignature = null; lastPawn = pawn.thingIDNumber; }
@@ -326,7 +353,7 @@ namespace YJ.ResourceGizmoPanel
                 foreach (Gizmo g in captureList)
                 {
                     int k = Kind(g);
-                    if (k < 0 || !g.Visible || BadClasses.Contains(g.GetType().FullName) || selected.Any(e => e.kind == k)) continue;
+                    if (k < 0 || !PanelVisible(g) || BadClasses.Contains(g.GetType().FullName) || selected.Any(e => e.kind == k)) continue;
                     if (k == 2 && TextureStatus() == "False") continue;
                     float w = Math.Max(NativeWidths[k], g.GetWidth(10000f));
                     if (float.IsInfinity(w) || float.IsNaN(w) || w > 400f) continue;
@@ -358,7 +385,7 @@ namespace YJ.ResourceGizmoPanel
         public static void FilterGrid(ref IEnumerable<Gizmo> __0)
         {
             if (scopeDepth == 0) return;
-            if (!announcedGrid) { announcedGrid = true; Log.Message("[ResourceGizmoPanel] v0.1.2 vanilla grid reached."); }
+            if (!announcedGrid) { announcedGrid = true; Log.Message("[ResourceGizmoPanel] v0.1.3 vanilla grid reached."); }
             var s = PanelMod.Settings;
             if (s == null || !s.enabled || !s.hideOriginal || drawnFrame != Time.frameCount || drawnKinds.Count == 0 || __0 == null) return;
             if (Find.Selector == null || Find.Selector.SingleSelectedThing != drawnPawn) return;
@@ -408,7 +435,7 @@ namespace YJ.ResourceGizmoPanel
                 GUI.color = Color.white; Text.Font = GameFont.Small; Text.Anchor = TextAnchor.MiddleLeft; Text.WordWrap = false;
                 Widgets.DrawWindowBackground(panel);
                 Rect title = new Rect(x+7,y+2,width-(pages > 1 ? 158 : 112),Header-4);
-                Widgets.Label(title, "자원 v0.1.2 · " + bars.Count + (pages > 1 ? " · " + (page+1) + "/" + pages : ""));
+                Widgets.Label(title, "자원 v0.1.3 · " + bars.Count + (pages > 1 ? " · " + (page+1) + "/" + pages : ""));
                 if (ev.type == EventType.MouseDown && ev.button == 0 && title.Contains(ev.mousePosition))
                 { dragging = true; dragOffset = ev.mousePosition - new Vector2(x,y); ev.Use(); }
                 if (pages > 1 && Widgets.ButtonText(new Rect(x+width-148,y+3,42,22), ">")) { page = (page+1)%pages; }
