@@ -1,40 +1,21 @@
-Resource Gizmo Panel v0.1.1 — 독립 맵 패널 시험판
-대상: RimWorld 1.6 / 1.7, Harmony, 림무림 및 Mana Odyssey(선택).
+Resource Gizmo Panel v0.1.2 — 마나/사이킥 표시 복구 시험판
+대상: RimWorld 1.6 / 1.7, Harmony. 원본 모드 선택적 연동.
 
-변경점
-v0.1.0은 DrawGizmoGridFor 범위 내부의 DrawGizmoGrid 패치에 패널 표시를 의존했습니다.
-실기에서 패널 자체가 전혀 표시되지 않았으므로 이 경로 의존성을 제거했습니다.
-v0.1.1은 바닐라 MapComponentOnGUI에서 직접 렌더링합니다. Harmony는 기존 기즈모 중복 제거에만 사용합니다.
-Pawn.GetGizmos에서 자원을 우선 수집하고 누락 시 림무림 CompMartialArtist, Mana Odyssey CompManaCore/CompDeathMagic,
-활성 혈액정수 유전자 및 사이킥 추적기의 원본 기즈모 반환 함수를 확인합니다. 원본 자원 표시 조건은 유지합니다.
-게이지가 0개여도 선택된 림에 대해 패널 제목 및 진단 버튼을 표시합니다.
-원본 숨김은 독립 패널이 같은 프레임에서 처리한 자원 종류만 대상으로 합니다.
-타 UI가 바닐라 기즈모 경로 자체를 우회하면 중복이 남을 수 있습니다. 설정에서 원본 숨김을 끌 수 있습니다.
+사용자 v0.1.1 로그: 내공/수위/영혼/혈액정수 1/1, 마나/사이킥 0/0, mana textures=True.
+독립 패널 작동 확인. 0/0은 원본 출력 및 직접 공급자 반환 단계에서 누락된 상태.
+마나: 원본 CompManaCore의 ShowsSpells 조건이 주문/시전 가능 주문을 검사하는 사실 확인.
+기존 CompManaCore.mage가 true이고 실제 CompManaCast가 있을 때 원본 Gizmo_ManaBar를 만들어 comp를 연결. 실제 마나 계산 및 저장 변경 없음. CompManaCast별 캐시로 기즈모 상태 유지.
+사이킥: ManaOdyssey의 Patch_PsyfocusBarWithoutPsycast가 NeedToShowGizmo 결과를 false로 만들 수 있음. 원본 조건이 false라도 실제 psylink/사이킥 능력/신경열이 존재하고 감응력이 있으면 원본 tracker.GetGizmo() 호출. 사이킥 부여 없음. 원본 전역 패치 수정 없음.
+두 항목 모두 기존 원본 기즈모 우선. 원본 4개와 패널 배치는 v0.1.1 유지.
 
-빌드 / 설치
-1. 압축을 해제하고 GitHub 저장소의 Source/ 및 ResourceGizmoPanel/About/About.xml을 교체합니다.
-   기존 References/는 그대로 사용 가능하며 새 빌드팩에도 포함됩니다.
-2. 기존 .github/workflows/main.yml을 이 팩의 .github/workflows/build.yml 내용으로 교체합니다.
-   또는 build.yml만 사용하고 main.yml은 삭제합니다. 두 워크플로를 함께 둘 필요는 없습니다.
-   PC에서는 build_windows.cmd도 사용 가능합니다(.NET SDK 8 필요).
-3. Actions > Build Resource Gizmo Panel > Run workflow. 성공 후 ResourceGizmoPanel_v0_1_1_Mod 아티팩트 다운로드.
-4. 아티팩트의 안쪽 Mod.zip을 풀고 ResourceGizmoPanel 폴더를 Mods에 넣습니다.
-   이전 v0.1.0 폴더를 삭제/교체합니다. About/과 Assemblies/YJ.ResourceGizmoPanel.dll이 같은 모드 루트에 있어야 합니다.
-5. 활성화한 후 게임을 완전히 재시작합니다. 가급적 UI 모드 뒤에 배치합니다. 세이브를 백업합니다.
+설치: Source/ 및 ResourceGizmoPanel/About/About.xml을 교체. 기존 References/ 유지 가능.
+.github/workflows/main.yml을 동봉 build.yml 내용으로 교체 또는 build.yml만 사용.
+Actions 실행, ResourceGizmoPanel_v0_1_2_Mod 아티팩트 다운로드 후 내부 ZIP을 풀어 기존 모드 폴더 교체. 게임 완전 재시작.
 
-첫 확인: 모드 설정에 '자원 기즈모 패널'이 표시되는지, 설정 화면에 v0.1.1이 표시되는지.
-자원 게이지 분리가 켜져 있는지, 패널 위치 초기화 버튼을 누르고 림을 선택했을 때 화면 상단 쪽에 '자원 v0.1.1' 제목이 표시되는지.
-
-로그 (개발자 로그 또는 Player.log에서 ResourceGizmoPanel 검색)
-- v0.1.1 DLL loaded; enabled=True : Mod 생성 성공
-- v0.1.1 MapComponent created. : 맵 컴포넌트 생성 성공
-- v0.1.1 independent GUI reached. : 독립 GUI 진입 성공
-- v0.1.1 optional duplicate filter installed. : 선택적 중복 제거 패치 설치 성공
-- v0.1.1 vanilla grid reached. : 바닐라 그리드 진입 성공
-- visible/received: ... : 게이지별 표시 가능 개수/수집 개수 (직접 공급자 복구 포함)
-- pawn resource gizmos=...; fallback=... : Pawn.GetGizmos 초기 수집 개수 및 직접 공급자 복구 항목/예외
-- mana textures=... : 마나 게이지의 원본 텍스처 준비 여부
-- Independent panel error / Native draw failed : 전체 예외 내용 확인
-
-오류 발생 시 위 키워드가 포함된 로그와 모드 설정 표시 여부를 공유해 주세요.
-컴파일 및 실제 게임 실행은 아직 검증하지 못했습니다. 바이너리 메타데이터와 IL, XML 및 ZIP 정적 검사만 수행했습니다.
+진단: v0.1.2 제목 및 케레스 선택 후 진단 클릭. ResourceGizmoPanel 검색.
+visible/received: 내공=1/1, 경지 수위=1/1, 마나=1/1, 영혼=1/1, 혈액정수=1/1, 사이킥=1/1 (조건 충족 시 기대치)
+fallback=마나<direct CompManaCast,사이킥<direct PsychicEntropy (visibility override) 등.
+mana(core=...,cast=...,rolled=...,mage=...); psy(need=...,link=...,sensitive=...,psycast=...,entropy=...)
+0/0 지속 시 위 전체 진단 한 줄을 제공. 오류가 있다면 stacktrace 첫 줄/예외 유형과 메시지도 제공.
+Log.Message 스택 프레임 자체는 오류의 증거가 아님.
+정적 검사만 수행; 컴파일/실기 미검증.
