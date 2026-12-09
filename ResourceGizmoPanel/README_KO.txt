@@ -1,39 +1,40 @@
-Resource Gizmo Panel v0.1.0 — 자원 기즈모 패널 (빌드팩)
+Resource Gizmo Panel v0.1.1 — 독립 맵 패널 시험판
+대상: RimWorld 1.6 / 1.7, Harmony, 림무림 및 Mana Odyssey(선택).
 
-[중요] 이 ZIP은 컴파일 전 소스/빌드팩입니다. 현재 환경에 C# 컴파일러가 없어 실제 DLL 컴파일과 게임 구동은 확인하지 못했습니다. 이 ZIP 자체를 Mods에 넣으면 작동하지 않습니다.
+변경점
+v0.1.0은 DrawGizmoGridFor 범위 내부의 DrawGizmoGrid 패치에 패널 표시를 의존했습니다.
+실기에서 패널 자체가 전혀 표시되지 않았으므로 이 경로 의존성을 제거했습니다.
+v0.1.1은 바닐라 MapComponentOnGUI에서 직접 렌더링합니다. Harmony는 기존 기즈모 중복 제거에만 사용합니다.
+Pawn.GetGizmos에서 자원을 우선 수집하고 누락 시 림무림 CompMartialArtist, Mana Odyssey CompManaCore/CompDeathMagic,
+활성 혈액정수 유전자 및 사이킥 추적기의 원본 기즈모 반환 함수를 확인합니다. 원본 자원 표시 조건은 유지합니다.
+게이지가 0개여도 선택된 림에 대해 패널 제목 및 진단 버튼을 표시합니다.
+원본 숨김은 독립 패널이 같은 프레임에서 처리한 자원 종류만 대상으로 합니다.
+타 UI가 바닐라 기즈모 경로 자체를 우회하면 중복이 남을 수 있습니다. 설정에서 원본 숨김을 끌 수 있습니다.
 
-■ 설치용 ZIP 빌드
-PC: .NET SDK 8 설치 후 build_windows.cmd 실행. 인터넷 연결 필요(참조 어셈블리 NuGet 복원).
-GitHub Actions: ZIP을 풀고 .github, Source, References, ResourceGizmoPanel 폴더를 새 비공개 저장소 루트에 업로드. Actions → Build Resource Gizmo Panel → Run workflow. 완료된 Artifacts의 ResourceGizmoPanel_v0_1_0_Mod를 받고 내부 Mod.zip까지 풀어 ResourceGizmoPanel 폴더를 Mods에 넣습니다.
-Assemblies/YJ.ResourceGizmoPanel.dll 존재 여부를 확인하세요. References는 빌드 전용이며 게임 모드 폴더에 복사하지 않습니다.
-Harmony와 림무림, 마나 오디세이, 기타 기즈모 수정 모드보다 아래에 배치 권장. 다른 기즈모 수정 모드와 충돌 시 잠시 끄고 비교.
+빌드 / 설치
+1. 압축을 해제하고 GitHub 저장소의 Source/ 및 ResourceGizmoPanel/About/About.xml을 교체합니다.
+   기존 References/는 그대로 사용 가능하며 새 빌드팩에도 포함됩니다.
+2. 기존 .github/workflows/main.yml을 이 팩의 .github/workflows/build.yml 내용으로 교체합니다.
+   또는 build.yml만 사용하고 main.yml은 삭제합니다. 두 워크플로를 함께 둘 필요는 없습니다.
+   PC에서는 build_windows.cmd도 사용 가능합니다(.NET SDK 8 필요).
+3. Actions > Build Resource Gizmo Panel > Run workflow. 성공 후 ResourceGizmoPanel_v0_1_1_Mod 아티팩트 다운로드.
+4. 아티팩트의 안쪽 Mod.zip을 풀고 ResourceGizmoPanel 폴더를 Mods에 넣습니다.
+   이전 v0.1.0 폴더를 삭제/교체합니다. About/과 Assemblies/YJ.ResourceGizmoPanel.dll이 같은 모드 루트에 있어야 합니다.
+5. 활성화한 후 게임을 완전히 재시작합니다. 가급적 UI 모드 뒤에 배치합니다. 세이브를 백업합니다.
 
-■ 기능
-단일 림 선택 시 원본에 실제로 존재하는 6종 기즈모만 별도 패널로 이동합니다. 원본 표시 조건, 렌더러, 색, 툴팁, 초집중/혈액정수 조작을 유지하도록 설계했습니다.
-패널 제목을 드래그하면 위치 이동. 접기/펼침 지원. 설정에서 활성화, 최대 열 수(1~4), 간격, 위치 초기화, 진단 로그 설정. 작은 화면에서는 페이지 버튼(>) 또는 휠로 페이지 변경. 원본 게이지 배율 자체는 v0.1.0에서 바꾸지 않습니다. 전투 능력 버튼 및 다른 게이지는 기존 배열에 그대로 남습니다. 다중 선택은 기존 게임과 동일합니다.
+첫 확인: 모드 설정에 '자원 기즈모 패널'이 표시되는지, 설정 화면에 v0.1.1이 표시되는지.
+자원 게이지 분리가 켜져 있는지, 패널 위치 초기화 버튼을 누르고 림을 선택했을 때 화면 상단 쪽에 '자원 v0.1.1' 제목이 표시되는지.
 
-■ 진단
-패널의 진단 버튼을 누르면 [ResourceGizmoPanel] 로그로 현재 림에 대해 received/visible 개수와 마나 텍스처 Ready 여부, 모든 비명령형 기즈모 클래스가 표시됩니다. 표시는 visible/received 순서입니다.
-예: 내공=1/1, 경지 수위=1/1, 마나=0/0 → 마나는 배치 이전 단계에서 미생성 또는 제거된 상태. 원인 자체는 추가 로그/분석 필요.
-마나=0/1 → 원본 Visible에서 제외된 상태.
-마나=1/1인데 그림이 없음 → 텍스처 준비/렌더링/다른 UI 패치 등을 확인.
-패널 자체가 없을 때는 모드 설정의 '선택 림별 기즈모 진단 로그'를 켜세요.
-원본 기즈모가 처음부터 누락되면 임의로 생성하지 않습니다. 기존 게이지의 발동/표시 조건과 자원 로직을 보존하기 위한 조치입니다.
-오류 시 해당 게이지를 기존 UI에 돌려주거나 패널을 세션 중 비활성화합니다. 모드 설정을 끄면 기존 배치 복구.
+로그 (개발자 로그 또는 Player.log에서 ResourceGizmoPanel 검색)
+- v0.1.1 DLL loaded; enabled=True : Mod 생성 성공
+- v0.1.1 MapComponent created. : 맵 컴포넌트 생성 성공
+- v0.1.1 independent GUI reached. : 독립 GUI 진입 성공
+- v0.1.1 optional duplicate filter installed. : 선택적 중복 제거 패치 설치 성공
+- v0.1.1 vanilla grid reached. : 바닐라 그리드 진입 성공
+- visible/received: ... : 게이지별 표시 가능 개수/수집 개수 (직접 공급자 복구 포함)
+- pawn resource gizmos=...; fallback=... : Pawn.GetGizmos 초기 수집 개수 및 직접 공급자 복구 항목/예외
+- mana textures=... : 마나 게이지의 원본 텍스처 준비 여부
+- Independent panel error / Native draw failed : 전체 예외 내용 확인
 
-■ 시험 체크리스트
-[ ] 기존 세이브 로드 (백업 권장)
-[ ] 림무림 내공/수위 2개 표시 및 수련 중 갱신
-[ ] 마나 오디세이 마나/영혼 2개 표시 및 소모/회복 갱신 (영혼은 죽음 마법 계열 조건 충족 시)
-[ ] 바닐라 혈액정수 및 사이킥(초집중/신경열) 표시
-[ ] 초집중 목표 및 혈액정수 목표/허용량 조절
-[ ] 마나/영혼 텍스처 및 툴팁 유지
-[ ] 기술 버튼 자동/수동 사용, 다중 선택 기존 동작
-[ ] 패널 이동/접기/펼치기/열 수/간격/위치 초기화
-[ ] 작은 UI 영역 페이지 이동
-[ ] 다른 림을 선택하면 해당 자원만 표시
-[ ] 기능 OFF 후 기존 UI 복귀
-[ ] 오류 로그 및 누락 로그
-
-■ 호환 범위
-1.6 Unity/net472 ABI로 빌드하도록 구성. 제공받은 1.7 재구성 어셈블리에서도 대상 DrawGizmoGrid/DrawGizmoGridFor 및 GizmoOnGUI의 시그니처를 비교 확인했습니다. 1.7에서 실제 호환 로더가 원본 1.6 ABI를 매핑하는지는 실행 확인 필요. 실제 게임 테스트 전에는 호환을 보장하지 않습니다.
+오류 발생 시 위 키워드가 포함된 로그와 모드 설정 표시 여부를 공유해 주세요.
+컴파일 및 실제 게임 실행은 아직 검증하지 못했습니다. 바이너리 메타데이터와 IL, XML 및 ZIP 정적 검사만 수행했습니다.
