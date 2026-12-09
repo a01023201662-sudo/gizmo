@@ -1,0 +1,19 @@
+실제 바이너리 CLR 메타데이터 및 IL 검사 결과
+- RimMurim.dll (사용자 업로드 3834035018(1).zip, About.xml 0.1.0, 1.6/1.7)
+  RimMurim.Gizmo_NaegongBar / Gizmo_CultivationBar : Gizmo_MurimResource : Verse.Gizmo_Slider.
+  Gizmo_Slider.Width=160; GetWidth는 Width를 그대로 반환. 두 원본은 너비를 재정의하지 않음.
+  CompMartialArtist.CompGetGizmosExtra: 조종 가능한 식민지 림 + RealmUtility.HasRealm 조건에서 두 게이지를 캐시/반환.
+- AManaOdyssey.dll (이전 Assemblies.zip)
+  ManaOdyssey.Hud.Gizmo_ManaBar: GetWidth=min(212,maxWidth), 렌더 Rect=212x75, ManaBarTex.Ready false면 Clear 반환.
+  ManaOdyssey.Hud.Gizmo_Souls: GetWidth=min(140,maxWidth), 렌더 Rect=140x75, 영혼 데이터/텍스처 없으면 그리지 않음.
+  영혼 게이지 반환은 IsDeathMage 조건을 사용.
+  보고 너비와 실제 너비 불일치: maxWidth가 기본 너비보다 작을 때만 직접 발생 가능한 충돌.
+- Vanilla Assembly-CSharp (1.6, 1.7)
+  RimWorld.GeneGizmo_ResourceHemogen : GeneGizmo_Resource : Gizmo_Slider (160).
+  RimWorld.PsychicEntropyGizmo : Gizmo (212), 초집중 및 신경열 동시 표기.
+  Verse.Gizmo.GroupsWith 기본 false; 확인된 6종 클래스에 별도 GroupsWith override 없음. 단, 제3자 Harmony 패치 가능.
+  DrawGizmoGrid에서 정렬/그룹화/가용 폭 계산 후 shrinkable Command만 별도 축소. 높이는 75.
+  DrawGizmoGridFor(IEnumerable<object>, out Gizmo), DrawGizmoGrid(IEnumerable<Gizmo>, float, out Gizmo, Func<Gizmo,bool>, Func<Gizmo,bool>, Func<Gizmo,bool>, bool), GizmoOnGUI(Vector2,float,GizmoRenderParms) 메타데이터 일치.
+  독립 패널은 DrawGizmoGridFor 범위 안의 DrawGizmoGrid 입력에서 선택된 림의 대상만 분리하고 원본 GizmoOnGUI를 호출. 실제 너비 이상을 제공하며 기존 캐시 리스트는 변경하지 않음.
+
+제한: 고정 너비 차이와 Command 전용 축소 구조는 확인되었으나 현재 유저 세이브의 실제 누락 원인은 미확정. 원본 게이지 생산 단계, texture readiness, 타 UI 패치 여부를 진단해야 함. 게임 런타임/컴파일 검증 미수행.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Resource Gizmo Panel - 자원 기즈모 패널</name>
+  <author>YJ</author>
+  <packageId>yj.resourcegizmopanel</packageId>
+  <modVersion>0.1.0</modVersion>
+  <supportedVersions><li>1.6</li><li>1.7</li></supportedVersions>
+  <modDependencies><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName></li></modDependencies>
+  <loadAfter><li>brrainz.harmony</li><li>qnddutnrl.rimmurim</li></loadAfter>
+  <description>림무림 내공/수위, Mana Odyssey 마나/영혼, 바닐라 혈액정수/사이킥의 기존 기즈모를 독립적인 이동 가능 패널로 배치합니다. 자원 계산 및 세이브 데이터는 변경하지 않습니다. 1.6 ABI를 사용한 1.7 호환 시험판.</description>
+</ModMetaData>
